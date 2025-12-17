@@ -1,0 +1,1255 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Генератор путей в лабиринте</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&family=Orbitron:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Roboto', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0c2461, #1e3799);
+            color: #fff;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        header {
+            background: linear-gradient(90deg, #0c2461, #1e3799);
+            padding: 25px 40px;
+            text-align: center;
+            border-bottom: 2px solid #4a69bd;
+        }
+
+        header h1 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+            letter-spacing: 1px;
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .main-content {
+            display: flex;
+            min-height: 800px;
+            padding: 25px;
+            gap: 25px;
+        }
+
+        .left-panel {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 25px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .right-panel {
+            flex: 1.5;
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+
+        h2 {
+            color: #4a69bd;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #4a69bd;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.5rem;
+        }
+
+        h3 {
+            color: #82ccdd;
+            margin: 15px 0 10px 0;
+            font-size: 1.2rem;
+        }
+
+        .input-section, .maze-input-section, .algorithm-info, 
+        .results-section, .visualization-section, .execution-log {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 25px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #82ccdd;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 12px 15px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid #4a69bd;
+            border-radius: 8px;
+            font-size: 1rem;
+            color: white;
+            transition: all 0.3s;
+        }
+
+        .input-group input:focus {
+            border-color: #82ccdd;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(74, 105, 189, 0.3);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 25px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 14px 25px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            flex: 1;
+            min-width: 150px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn.primary {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+            box-shadow: 0 4px 15px rgba(52, 152, 219, 0.3);
+        }
+
+        .btn.primary:hover {
+            background: linear-gradient(135deg, #2980b9, #1c5a87);
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(52, 152, 219, 0.4);
+        }
+
+        .btn.secondary {
+            background: linear-gradient(135deg, #2ecc71, #27ae60);
+            color: white;
+            box-shadow: 0 4px 15px rgba(46, 204, 113, 0.3);
+        }
+
+        .btn.secondary:hover {
+            background: linear-gradient(135deg, #27ae60, #219653);
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(46, 204, 113, 0.4);
+        }
+
+        .btn.danger {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            color: white;
+            box-shadow: 0 4px 15px rgba(231, 76, 60, 0.3);
+        }
+
+        .btn.danger:hover {
+            background: linear-gradient(135deg, #c0392b, #a93226);
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(231, 76, 60, 0.4);
+        }
+
+        .instructions {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border-left: 4px solid #3498db;
+        }
+
+        .instructions ul {
+            margin: 10px 0 10px 20px;
+        }
+
+        .instructions li {
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .symbol {
+            display: inline-block;
+            width: 28px;
+            height: 28px;
+            text-align: center;
+            line-height: 28px;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 6px;
+            font-weight: bold;
+            font-family: monospace;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .maze-editor {
+            display: grid;
+            gap: 5px;
+            justify-content: center;
+            margin-top: 20px;
+        }
+
+        .maze-cell {
+            width: 45px;
+            height: 45px;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.3rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            user-select: none;
+        }
+
+        .maze-cell:hover {
+            transform: scale(1.1);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .cell-start {
+            background: linear-gradient(135deg, #2ecc71, #27ae60);
+            color: white;
+            border-color: #27ae60;
+        }
+
+        .cell-finish {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            color: white;
+            border-color: #c0392b;
+        }
+
+        .cell-wall {
+            background: linear-gradient(135deg, #2c3e50, #34495e);
+            color: white;
+            border-color: #1a252f;
+        }
+
+        .cell-empty {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+
+        .cell-path {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+            border-color: #2980b9;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(52, 152, 219, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(52, 152, 219, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(52, 152, 219, 0); }
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.1));
+            border-radius: 15px;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            border-left: 5px solid #3498db;
+            transition: all 0.3s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .stat-icon {
+            width: 65px;
+            height: 65px;
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 2rem;
+            box-shadow: 0 5px 15px rgba(52, 152, 219, 0.3);
+        }
+
+        .stat-content h3 {
+            margin: 0 0 5px 0;
+            font-size: 1rem;
+            color: #82ccdd;
+        }
+
+        .stat-value {
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: white;
+            text-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+        }
+
+        .paths-container {
+            max-height: 300px;
+            overflow-y: auto;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .path-item {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-left: 4px solid #3498db;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .path-item:hover {
+            transform: translateX(5px);
+            background: rgba(52, 152, 219, 0.1);
+        }
+
+        .path-item.selected {
+            border-left-color: #e74c3c;
+            background: rgba(231, 76, 60, 0.1);
+        }
+
+        .path-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .path-length {
+            font-weight: 700;
+            color: white;
+            font-size: 1.1rem;
+        }
+
+        .path-index {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            box-shadow: 0 3px 8px rgba(52, 152, 219, 0.3);
+        }
+
+        .path-stats {
+            font-size: 0.9rem;
+            color: #bdc3c7;
+        }
+
+        .no-paths, .no-visualization {
+            text-align: center;
+            color: #95a5a6;
+            font-style: italic;
+            padding: 40px 20px;
+        }
+
+        .visualization-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .path-selector {
+            flex: 1;
+            min-width: 300px;
+        }
+
+        .path-selector label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #82ccdd;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .path-selector select {
+            width: 100%;
+            padding: 12px 15px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid #4a69bd;
+            border-radius: 8px;
+            font-size: 1rem;
+            color: white;
+        }
+
+        .path-selector option {
+            background: #0c2461;
+        }
+
+        .legend {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 15px;
+            border-radius: 10px;
+            min-width: 250px;
+        }
+
+        .legend-items {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .color-box {
+            width: 22px;
+            height: 22px;
+            border-radius: 6px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .start-color { background: linear-gradient(135deg, #2ecc71, #27ae60); }
+        .finish-color { background: linear-gradient(135deg, #e74c3c, #c0392b); }
+        .path-color { background: linear-gradient(135deg, #3498db, #2980b9); }
+        .wall-color { background: linear-gradient(135deg, #2c3e50, #34495e); }
+        .empty-color { background: rgba(255, 255, 255, 0.1); }
+
+        .maze-display {
+            display: grid;
+            gap: 5px;
+            justify-content: center;
+            margin-top: 20px;
+            padding: 25px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 15px;
+            min-height: 350px;
+            align-items: center;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .log-container {
+            max-height: 200px;
+            overflow-y: auto;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.2);
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+        }
+
+        .log-entry {
+            padding: 10px 15px;
+            margin-bottom: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            border-left: 4px solid #3498db;
+        }
+
+        .log-entry.info { border-left-color: #3498db; }
+        .log-entry.success { border-left-color: #2ecc71; }
+        .log-entry.warning { border-left-color: #f39c12; }
+        .log-entry.error { border-left-color: #e74c3c; }
+
+        footer {
+            background: rgba(0, 0, 0, 0.3);
+            text-align: center;
+            padding: 20px;
+            font-size: 0.9rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        footer p {
+            margin-bottom: 5px;
+        }
+
+        /* Анимации */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease forwards;
+        }
+
+        /* Адаптивность */
+        @media (max-width: 1200px) {
+            .main-content {
+                flex-direction: column;
+            }
+            
+            .stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 2rem;
+            }
+            
+            .stats {
+                grid-template-columns: 1fr;
+            }
+            
+            .button-group {
+                flex-direction: column;
+            }
+            
+            .btn {
+                min-width: 100%;
+            }
+            
+            .visualization-controls {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .path-selector {
+                min-width: 100%;
+            }
+            
+            .maze-cell {
+                width: 35px;
+                height: 35px;
+            }
+        }
+
+        /* Стили для скроллбара */
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(135deg, #2980b9, #1c5a87);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-robot"></i> ГЕНЕРАТОР ПУТЕЙ В ЛАБИРИНТЕ</h1>
+            <p class="subtitle">Визуализация алгоритма DFS с возвратом для нахождения всех путей от старта к финишу</p>
+        </header>
+
+        <div class="main-content">
+            <div class="left-panel fade-in">
+                <div class="input-section">
+                    <h2><i class="fas fa-cog"></i> Настройки лабиринта</h2>
+                    
+                    <div class="input-group">
+                        <label for="rows"><i class="fas fa-arrows-alt-v"></i> Количество строк:</label>
+                        <input type="number" id="rows" min="2" max="15" value="5">
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="cols"><i class="fas fa-arrows-alt-h"></i> Количество столбцов:</label>
+                        <input type="number" id="cols" min="2" max="15" value="5">
+                    </div>
+                    
+                    <div class="button-group">
+                        <button id="generateBtn" class="btn primary">
+                            <i class="fas fa-play"></i> Запустить поиск
+                        </button>
+                        <button id="exampleBtn" class="btn secondary">
+                            <i class="fas fa-book"></i> Пример лабиринта
+                        </button>
+                        <button id="clearBtn" class="btn danger">
+                            <i class="fas fa-trash"></i> Очистить
+                        </button>
+                    </div>
+                </div>
+
+                <div class="maze-input-section">
+                    <h2><i class="fas fa-edit"></i> Редактирование лабиринта</h2>
+                    <div class="instructions">
+                        <p><strong>Символы:</strong></p>
+                        <ul>
+                            <li><span class="symbol">S</span> - Старт (зеленый)</li>
+                            <li><span class="symbol">F</span> - Финиш (красный)</li>
+                            <li><span class="symbol">.</span> - Проход (белый)</li>
+                            <li><span class="symbol">#</span> - Стена (черный)</li>
+                        </ul>
+                        <p>Кликните по клетке, чтобы изменить ее тип.</p>
+                    </div>
+                    
+                    <div id="mazeEditor" class="maze-editor">
+                        <!-- Лабиринт будет сгенерирован здесь -->
+                    </div>
+                </div>
+
+                <div class="algorithm-info">
+                    <h2><i class="fas fa-info-circle"></i> Об алгоритме</h2>
+                    <p>Алгоритм использует поиск в глубину (DFS) с возвратом (backtracking) для нахождения всех возможных путей от старта (S) к финишу (F) без повторного посещения клеток.</p>
+                    <div class="complexity">
+                        <h3><i class="fas fa-chart-line"></i> Сложность алгоритма:</h3>
+                        <ul>
+                            <li><strong>Время:</strong> O(4^(n*m)) в худшем случае</li>
+                            <li><strong>Память:</strong> O(n*m) для хранения посещенных клеток</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="right-panel">
+                <div class="results-section fade-in" style="animation-delay: 0.1s">
+                    <h2><i class="fas fa-chart-bar"></i> Результаты поиска</h2>
+                    
+                    <div class="stats">
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i class="fas fa-map-signs"></i>
+                            </div>
+                            <div class="stat-content">
+                                <h3>Найдено путей</h3>
+                                <p id="totalPaths" class="stat-value">0</p>
+                            </div>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i class="fas fa-route"></i>
+                            </div>
+                            <div class="stat-content">
+                                <h3>Кратчайший путь</h3>
+                                <p id="shortestPath" class="stat-value">-</p>
+                            </div>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i class="fas fa-road"></i>
+                            </div>
+                            <div class="stat-content">
+                                <h3>Самый длинный путь</h3>
+                                <p id="longestPath" class="stat-value">-</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="paths-list">
+                        <h3><i class="fas fa-list"></i> Все найденные пути:</h3>
+                        <div id="pathsContainer" class="paths-container">
+                            <p class="no-paths">Запустите поиск, чтобы увидеть пути</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="visualization-section fade-in" style="animation-delay: 0.2s">
+                    <h2><i class="fas fa-eye"></i> Визуализация путей</h2>
+                    
+                    <div class="visualization-controls">
+                        <div class="path-selector">
+                            <label for="pathSelect"><i class="fas fa-route"></i> Выберите путь для отображения:</label>
+                            <select id="pathSelect" disabled>
+                                <option value="-1">Выберите путь</option>
+                            </select>
+                        </div>
+                        
+                        <div class="legend">
+                            <h4><i class="fas fa-palette"></i> Легенда:</h4>
+                            <div class="legend-items">
+                                <div class="legend-item">
+                                    <div class="color-box start-color"></div>
+                                    <span>Старт (S)</span>
+                                </div>
+                                <div class="legend-item">
+                                    <div class="color-box finish-color"></div>
+                                    <span>Финиш (F)</span>
+                                </div>
+                                <div class="legend-item">
+                                    <div class="color-box path-color"></div>
+                                    <span>Путь</span>
+                                </div>
+                                <div class="legend-item">
+                                    <div class="color-box wall-color"></div>
+                                    <span>Стена (#)</span>
+                                </div>
+                                <div class="legend-item">
+                                    <div class="color-box empty-color"></div>
+                                    <span>Проход (.)</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="maze-visualization">
+                        <h3>Лабиринт с выбранным путем:</h3>
+                        <div id="mazeVisualization" class="maze-display">
+                            <p class="no-visualization">Выберите путь для визуализации</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="execution-log fade-in" style="animation-delay: 0.3s">
+                    <h2><i class="fas fa-terminal"></i> Лог выполнения алгоритма</h2>
+                    <div id="executionLog" class="log-container">
+                        <div class="log-entry info">Готов к работе. Введите лабиринт и нажмите "Запустить поиск".</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <p>Проект 8: Генератор всех путей в лабиринте (без циклов) | Алгоритм DFS с возвратом</p>
+            <p>Для робототехники и навигации: анализ всех возможных маршрутов</p>
+        </footer>
+    </div>
+
+    <script>
+        // Глобальные переменные
+        let maze = [];
+        let visited = [];
+        let allPaths = [];
+        let n = 5, m = 5;
+        let start = { x: 0, y: 0 };
+        let finish = { x: 4, y: 4 };
+
+        // Направления движения
+        const dx = [-1, 1, 0, 0];
+        const dy = [0, 0, -1, 1];
+
+        // DOM элементы
+        let mazeEditorElement, mazeVisualizationElement;
+        let totalPathsElement, shortestPathElement, longestPathElement;
+        let pathsContainerElement, pathSelectElement;
+        let executionLogElement;
+
+        // Инициализация при загрузке страницы
+        document.addEventListener('DOMContentLoaded', function() {
+            // Получаем ссылки на DOM элементы
+            mazeEditorElement = document.getElementById('mazeEditor');
+            mazeVisualizationElement = document.getElementById('mazeVisualization');
+            totalPathsElement = document.getElementById('totalPaths');
+            shortestPathElement = document.getElementById('shortestPath');
+            longestPathElement = document.getElementById('longestPath');
+            pathsContainerElement = document.getElementById('pathsContainer');
+            pathSelectElement = document.getElementById('pathSelect');
+            executionLogElement = document.getElementById('executionLog');
+            
+            // Инициализируем пример лабиринта
+            initExampleMaze();
+            
+            // Назначаем обработчики событий
+            document.getElementById('generateBtn').addEventListener('click', generatePaths);
+            document.getElementById('exampleBtn').addEventListener('click', loadExampleMaze);
+            document.getElementById('clearBtn').addEventListener('click', clearMaze);
+            pathSelectElement.addEventListener('change', onPathSelected);
+            
+            // Инициализируем редактор лабиринта
+            updateMazeEditor();
+            
+            // Добавляем эффект появления
+            document.querySelectorAll('.fade-in').forEach((el, i) => {
+                el.style.animationDelay = `${i * 0.1}s`;
+            });
+        });
+
+        // Инициализация примера лабиринта
+        function initExampleMaze() {
+            n = parseInt(document.getElementById('rows').value);
+            m = parseInt(document.getElementById('cols').value);
+            
+            // Создаем стандартный лабиринт 5x5
+            maze = [
+                ['S', '.', '.', '.', '.'],
+                ['.', '#', '.', '#', '.'],
+                ['.', '#', '.', '#', '.'],
+                ['.', '#', '.', '#', '.'],
+                ['.', '.', '.', '.', 'F']
+            ];
+            
+            start = { x: 0, y: 0 };
+            finish = { x: 4, y: 4 };
+        }
+
+        // Загрузка примера лабиринта
+        function loadExampleMaze() {
+            initExampleMaze();
+            updateMazeEditor();
+            addLogEntry('Загружен пример лабиринта 5x5', 'info');
+        }
+
+        // Очистка лабиринта
+        function clearMaze() {
+            n = parseInt(document.getElementById('rows').value);
+            m = parseInt(document.getElementById('cols').value);
+            
+            // Создаем пустой лабиринт
+            maze = Array(n).fill().map(() => Array(m).fill('.'));
+            
+            // Устанавливаем старт и финиш
+            maze[0][0] = 'S';
+            maze[n-1][m-1] = 'F';
+            
+            start = { x: 0, y: 0 };
+            finish = { x: n-1, y: m-1 };
+            
+            updateMazeEditor();
+            clearResults();
+            addLogEntry('Лабиринт очищен', 'info');
+        }
+
+        // Обновление редактора лабиринта
+        function updateMazeEditor() {
+            // Очищаем редактор
+            mazeEditorElement.innerHTML = '';
+            
+            // Устанавливаем размеры сетки
+            mazeEditorElement.style.gridTemplateColumns = `repeat(${m}, 45px)`;
+            mazeEditorElement.style.gridTemplateRows = `repeat(${n}, 45px)`;
+            
+            // Создаем клетки лабиринта
+            for (let i = 0; i < n; i++) {
+                for (let j = 0; j < m; j++) {
+                    const cell = document.createElement('div');
+                    cell.className = 'maze-cell';
+                    cell.dataset.row = i;
+                    cell.dataset.col = j;
+                    
+                    // Определяем тип клетки
+                    const cellType = maze[i][j];
+                    cell.textContent = cellType;
+                    
+                    // Добавляем соответствующий класс
+                    if (cellType === 'S') {
+                        cell.classList.add('cell-start');
+                    } else if (cellType === 'F') {
+                        cell.classList.add('cell-finish');
+                    } else if (cellType === '#') {
+                        cell.classList.add('cell-wall');
+                    } else {
+                        cell.classList.add('cell-empty');
+                    }
+                    
+                    // Добавляем обработчик клика
+                    cell.addEventListener('click', function() {
+                        toggleCellType(i, j);
+                    });
+                    
+                    mazeEditorElement.appendChild(cell);
+                }
+            }
+        }
+
+        // Изменение типа клетки
+        function toggleCellType(row, col) {
+            const current = maze[row][col];
+            const types = ['.', '#', 'S', 'F'];
+            let nextIndex = (types.indexOf(current) + 1) % types.length;
+            
+            // Если пытаемся установить второй старт или финиш
+            if (types[nextIndex] === 'S') {
+                // Удаляем старый старт
+                for (let i = 0; i < n; i++) {
+                    for (let j = 0; j < m; j++) {
+                        if (maze[i][j] === 'S' && (i !== row || j !== col)) {
+                            maze[i][j] = '.';
+                        }
+                    }
+                }
+                start = { x: row, y: col };
+            } else if (types[nextIndex] === 'F') {
+                // Удаляем старый финиш
+                for (let i = 0; i < n; i++) {
+                    for (let j = 0; j < m; j++) {
+                        if (maze[i][j] === 'F' && (i !== row || j !== col)) {
+                            maze[i][j] = '.';
+                        }
+                    }
+                }
+                finish = { x: row, y: col };
+            } else if (current === 'S') {
+                // Если убираем старт
+                start = null;
+            } else if (current === 'F') {
+                // Если убираем финиш
+                finish = null;
+            }
+            
+            maze[row][col] = types[nextIndex];
+            updateMazeEditor();
+            addLogEntry(`Изменена клетка [${row},${col}] на '${types[nextIndex]}'`, 'info');
+        }
+
+        // Генерация всех путей
+        function generatePaths() {
+            // Обновляем размеры
+            n = parseInt(document.getElementById('rows').value);
+            m = parseInt(document.getElementById('cols').value);
+            
+            // Проверяем наличие старта и финиша
+            let hasStart = false, hasFinish = false;
+            
+            for (let i = 0; i < n; i++) {
+                for (let j = 0; j < m; j++) {
+                    if (maze[i][j] === 'S') {
+                        start = { x: i, y: j };
+                        hasStart = true;
+                    }
+                    if (maze[i][j] === 'F') {
+                        finish = { x: i, y: j };
+                        hasFinish = true;
+                    }
+                }
+            }
+            
+            if (!hasStart || !hasFinish) {
+                addLogEntry('Ошибка: лабиринт должен содержать старт (S) и финиш (F)!', 'error');
+                return;
+            }
+            
+            // Очищаем предыдущие результаты
+            clearResults();
+            
+            addLogEntry('Начинаем поиск всех путей...', 'info');
+            addLogEntry(`Размер лабиринта: ${n}×${m}`, 'info');
+            addLogEntry(`Старт: [${start.x},${start.y}], Финиш: [${finish.x},${finish.y}]`, 'info');
+            
+            // Инициализируем матрицу посещений
+            visited = Array(n).fill().map(() => Array(m).fill(false));
+            allPaths = [];
+            
+            // Текущий путь
+            let currentPath = [{ x: start.x, y: start.y }];
+            
+            // Запускаем DFS
+            dfs(start.x, start.y, currentPath);
+            
+            // Обновляем результаты
+            updateResults();
+            
+            if (allPaths.length > 0) {
+                addLogEntry(`Поиск завершен. Найдено ${allPaths.length} путей.`, 'success');
+            } else {
+                addLogEntry('Пути от старта к финишу не найдены!', 'warning');
+            }
+        }
+
+        // Рекурсивный DFS поиск
+        function dfs(x, y, currentPath) {
+            // Если достигли финиша
+            if (x === finish.x && y === finish.y) {
+                // Сохраняем копию пути
+                allPaths.push([...currentPath]);
+                
+                // Логируем найденный путь
+                addLogEntry(`Найден путь №${allPaths.length} длиной ${currentPath.length}`, 'success');
+                return;
+            }
+            
+            // Помечаем текущую клетку как посещенную
+            visited[x][y] = true;
+            
+            // Проверяем все 4 направления
+            for (let i = 0; i < 4; i++) {
+                const nx = x + dx[i];
+                const ny = y + dy[i];
+                
+                // Проверяем, что новая клетка в пределах лабиринта,
+                // не является стеной и не была посещена
+                if (nx >= 0 && nx < n && ny >= 0 && ny < m &&
+                    maze[nx][ny] !== '#' && !visited[nx][ny]) {
+                    
+                    // Добавляем новую клетку в текущий путь
+                    currentPath.push({ x: nx, y: ny });
+                    
+                    // Рекурсивно продолжаем поиск
+                    dfs(nx, ny, currentPath);
+                    
+                    // Возвращаемся (удаляем последнюю клетку)
+                    currentPath.pop();
+                }
+            }
+            
+            // Возвращаемся (снимаем пометку с текущей клетки)
+            visited[x][y] = false;
+        }
+
+        // Обновление результатов
+        function updateResults() {
+            // Обновляем статистику
+            totalPathsElement.textContent = allPaths.length;
+            
+            if (allPaths.length > 0) {
+                // Находим кратчайший и самый длинный пути
+                let shortestLength = allPaths[0].length;
+                let longestLength = allPaths[0].length;
+                
+                for (let i = 1; i < allPaths.length; i++) {
+                    if (allPaths[i].length < shortestLength) {
+                        shortestLength = allPaths[i].length;
+                    }
+                    if (allPaths[i].length > longestLength) {
+                        longestLength = allPaths[i].length;
+                    }
+                }
+                
+                shortestPathElement.textContent = `${shortestLength} шагов`;
+                longestPathElement.textContent = `${longestLength} шагов`;
+                
+                // Обновляем список путей
+                updatePathsList();
+                
+                // Обновляем выпадающий список
+                updatePathSelect();
+            } else {
+                shortestPathElement.textContent = '-';
+                longestPathElement.textContent = '-';
+                pathsContainerElement.innerHTML = '<p class="no-paths">Пути не найдены</p>';
+            }
+        }
+
+        // Обновление списка путей
+        function updatePathsList() {
+            pathsContainerElement.innerHTML = '';
+            
+            allPaths.forEach((path, index) => {
+                const pathItem = document.createElement('div');
+                pathItem.className = 'path-item';
+                pathItem.dataset.index = index;
+                
+                pathItem.innerHTML = `
+                    <div class="path-header">
+                        <span class="path-index">Путь ${index + 1}</span>
+                        <span class="path-length">${path.length} шагов</span>
+                    </div>
+                    <div class="path-stats">
+                        Начинается в [${path[0].x},${path[0].y}], 
+                        заканчивается в [${path[path.length-1].x},${path[path.length-1].y}]
+                    </div>
+                `;
+                
+                pathItem.addEventListener('click', function() {
+                    // Снимаем выделение со всех путей
+                    document.querySelectorAll('.path-item').forEach(item => {
+                        item.classList.remove('selected');
+                    });
+                    
+                    // Выделяем выбранный путь
+                    pathItem.classList.add('selected');
+                    
+                    // Отображаем путь
+                    visualizePath(index);
+                    
+                    // Устанавливаем выпадающий список
+                    pathSelectElement.value = index;
+                });
+                
+                pathsContainerElement.appendChild(pathItem);
+            });
+        }
+
+        // Обновление выпадающего списка путей
+        function updatePathSelect() {
+            pathSelectElement.innerHTML = '<option value="-1">Выберите путь</option>';
+            pathSelectElement.disabled = allPaths.length === 0;
+            
+            allPaths.forEach((path, index) => {
+                const option = document.createElement('option');
+                option.value = index;
+                option.textContent = `Путь ${index + 1} (${path.length} шагов)`;
+                pathSelectElement.appendChild(option);
+            });
+        }
+
+        // Визуализация выбранного пути
+        function visualizePath(pathIndex) {
+            if (pathIndex < 0 || pathIndex >= allPaths.length) {
+                mazeVisualizationElement.innerHTML = '<p class="no-visualization">Выберите путь для визуализации</p>';
+                return;
+            }
+            
+            const path = allPaths[pathIndex];
+            
+            // Очищаем визуализацию
+            mazeVisualizationElement.innerHTML = '';
+            mazeVisualizationElement.style.gridTemplateColumns = `repeat(${m}, 45px)`;
+            mazeVisualizationElement.style.gridTemplateRows = `repeat(${n}, 45px)`;
+            
+            // Создаем множество точек пути для быстрого доступа
+            const pathPoints = new Set();
+            for (const point of path) {
+                pathPoints.add(`${point.x},${point.y}`);
+            }
+            
+            // Создаем клетки для визуализации
+            for (let i = 0; i < n; i++) {
+                for (let j = 0; j < m; j++) {
+                    const cell = document.createElement('div');
+                    cell.className = 'maze-cell';
+                    
+                    // Определяем тип клетки
+                    const cellType = maze[i][j];
+                    let displayChar = cellType;
+                    
+                    // Если это точка пути (но не старт и не финиш)
+                    if (pathPoints.has(`${i},${j}`) && cellType !== 'S' && cellType !== 'F') {
+                        cell.classList.add('cell-path');
+                        displayChar = '*';
+                    } else if (cellType === 'S') {
+                        cell.classList.add('cell-start');
+                    } else if (cellType === 'F') {
+                        cell.classList.add('cell-finish');
+                    } else if (cellType === '#') {
+                        cell.classList.add('cell-wall');
+                    } else {
+                        cell.classList.add('cell-empty');
+                    }
+                    
+                    cell.textContent = displayChar;
+                    mazeVisualizationElement.appendChild(cell);
+                }
+            }
+            
+            addLogEntry(`Визуализирован путь №${pathIndex + 1} длиной ${path.length}`, 'info');
+        }
+
+        // Обработчик выбора пути из выпадающего списка
+        function onPathSelected() {
+            const pathIndex = parseInt(pathSelectElement.value);
+            if (pathIndex >= 0) {
+                // Снимаем выделение со всех путей
+                document.querySelectorAll('.path-item').forEach(item => {
+                    item.classList.remove('selected');
+                });
+                
+                // Выделяем выбранный путь
+                const pathItems = document.querySelectorAll('.path-item');
+                if (pathItems[pathIndex]) {
+                    pathItems[pathIndex].classList.add('selected');
+                }
+                
+                // Визуализируем путь
+                visualizePath(pathIndex);
+            }
+        }
+
+        // Очистка результатов
+        function clearResults() {
+            allPaths = [];
+            totalPathsElement.textContent = '0';
+            shortestPathElement.textContent = '-';
+            longestPathElement.textContent = '-';
+            pathsContainerElement.innerHTML = '<p class="no-paths">Запустите поиск, чтобы увидеть пути</p>';
+            mazeVisualizationElement.innerHTML = '<p class="no-visualization">Выберите путь для визуализации</p>';
+            pathSelectElement.innerHTML = '<option value="-1">Выберите путь</option>';
+            pathSelectElement.disabled = true;
+            executionLogElement.innerHTML = '<div class="log-entry info">Результаты очищены. Готов к новому поиску.</div>';
+        }
+
+        // Добавление записи в лог
+        function addLogEntry(message, type = 'info') {
+            const logEntry = document.createElement('div');
+            logEntry.className = `log-entry ${type}`;
+            
+            const timestamp = new Date().toLocaleTimeString();
+            logEntry.textContent = `[${timestamp}] ${message}`;
+            
+            executionLogElement.appendChild(logEntry);
+            
+            // Автопрокрутка к последней записи
+            executionLogElement.scrollTop = executionLogElement.scrollHeight;
+        }
+
+        // Функция для загрузки лабиринта из строк
+        function loadMazeFromStrings(mazeStrings) {
+            n = mazeStrings.length;
+            m = mazeStrings[0].length;
+            
+            maze = [];
+            for (let i = 0; i < n; i++) {
+                maze.push(mazeStrings[i].split(''));
+                
+                for (let j = 0; j < m; j++) {
+                    if (maze[i][j] === 'S') {
+                        start = { x: i, y: j };
+                    }
+                    if (maze[i][j] === 'F') {
+                        finish = { x: i, y: j };
+                    }
+                }
+            }
+            
+            // Обновляем поля ввода
+            document.getElementById('rows').value = n;
+            document.getElementById('cols').value = m;
+            
+            updateMazeEditor();
+            clearResults();
+            addLogEntry('Лабиринт загружен из примера', 'info');
+        }
+    </script>
+</body>
+</html>
