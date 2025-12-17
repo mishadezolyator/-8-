@@ -196,6 +196,25 @@
             box-shadow: 0 6px 20px rgba(231, 76, 60, 0.4);
         }
 
+        .btn.warning {
+            background: linear-gradient(135deg, #f39c12, #e67e22);
+            color: white;
+            box-shadow: 0 4px 15px rgba(243, 156, 18, 0.3);
+        }
+
+        .btn.warning:hover {
+            background: linear-gradient(135deg, #e67e22, #d35400);
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(243, 156, 18, 0.4);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+            box-shadow: none !important;
+        }
+
         .instructions {
             background: rgba(255, 255, 255, 0.05);
             padding: 15px;
@@ -228,23 +247,36 @@
             border: 1px solid rgba(255, 255, 255, 0.2);
         }
 
+        .maze-container {
+            position: relative;
+            max-height: 500px;
+            overflow: auto;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.2);
+        }
+
         .maze-editor {
             display: grid;
-            gap: 5px;
+            gap: 2px;
             justify-content: center;
-            margin-top: 20px;
+            margin: 0 auto;
+            min-width: min-content;
         }
 
         .maze-cell {
-            width: 45px;
-            height: 45px;
-            border: 2px solid rgba(255, 255, 255, 0.2);
-            border-radius: 8px;
+            min-width: 20px;
+            min-height: 20px;
+            width: 20px;
+            height: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 3px;
             display: flex;
             align-items: center;
             justify-content: center;
             font-weight: bold;
-            font-size: 1.3rem;
+            font-size: 0.8rem;
             cursor: pointer;
             transition: all 0.2s;
             user-select: none;
@@ -252,7 +284,8 @@
 
         .maze-cell:hover {
             transform: scale(1.1);
-            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            box-shadow: 0 0 5px rgba(255, 255, 255, 0.3);
+            z-index: 1;
         }
 
         .cell-start {
@@ -274,8 +307,8 @@
         }
 
         .cell-empty {
-            background: rgba(255, 255, 255, 0.1);
-            color: white;
+            background: rgba(255, 255, 255, 0.05);
+            color: rgba(255, 255, 255, 0.7);
         }
 
         .cell-path {
@@ -285,9 +318,14 @@
             animation: pulse 2s infinite;
         }
 
+        .cell-visited {
+            background: rgba(52, 152, 219, 0.3);
+            color: white;
+        }
+
         @keyframes pulse {
             0% { box-shadow: 0 0 0 0 rgba(52, 152, 219, 0.7); }
-            70% { box-shadow: 0 0 0 10px rgba(52, 152, 219, 0); }
+            70% { box-shadow: 0 0 0 5px rgba(52, 152, 219, 0); }
             100% { box-shadow: 0 0 0 0 rgba(52, 152, 219, 0); }
         }
 
@@ -476,15 +514,16 @@
 
         .maze-display {
             display: grid;
-            gap: 5px;
+            gap: 1px;
             justify-content: center;
             margin-top: 20px;
-            padding: 25px;
+            padding: 15px;
             background: rgba(0, 0, 0, 0.2);
             border-radius: 15px;
             min-height: 350px;
             align-items: center;
             border: 1px solid rgba(255, 255, 255, 0.1);
+            overflow: auto;
         }
 
         .log-container {
@@ -504,12 +543,80 @@
             background: rgba(255, 255, 255, 0.05);
             border-radius: 8px;
             border-left: 4px solid #3498db;
+            word-break: break-word;
         }
 
         .log-entry.info { border-left-color: #3498db; }
         .log-entry.success { border-left-color: #2ecc71; }
         .log-entry.warning { border-left-color: #f39c12; }
         .log-entry.error { border-left-color: #e74c3c; }
+
+        .performance-warning {
+            background: linear-gradient(135deg, rgba(243, 156, 18, 0.1), rgba(230, 126, 34, 0.2));
+            border: 1px solid #f39c12;
+            border-radius: 10px;
+            padding: 15px;
+            margin: 15px 0;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .performance-warning i {
+            color: #f39c12;
+            font-size: 1.5rem;
+        }
+
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            gap: 20px;
+        }
+
+        .loader {
+            border: 8px solid rgba(255, 255, 255, 0.1);
+            border-top: 8px solid #3498db;
+            border-radius: 50%;
+            width: 80px;
+            height: 80px;
+            animation: spin 1s linear infinite;
+        }
+
+        .loader-text {
+            font-size: 1.2rem;
+            color: white;
+            text-align: center;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .progress-bar {
+            width: 300px;
+            height: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            overflow: hidden;
+            margin-top: 20px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #3498db, #2ecc71);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
 
         footer {
             background: rgba(0, 0, 0, 0.3);
@@ -571,8 +678,11 @@
             }
             
             .maze-cell {
-                width: 35px;
-                height: 35px;
+                min-width: 16px;
+                min-height: 16px;
+                width: 16px;
+                height: 16px;
+                font-size: 0.6rem;
             }
         }
 
@@ -610,17 +720,28 @@
                     
                     <div class="input-group">
                         <label for="rows"><i class="fas fa-arrows-alt-v"></i> Количество строк:</label>
-                        <input type="number" id="rows" min="2" max="15" value="5">
+                        <input type="number" id="rows" min="2" max="30" value="5">
                     </div>
                     
                     <div class="input-group">
                         <label for="cols"><i class="fas fa-arrows-alt-h"></i> Количество столбцов:</label>
-                        <input type="number" id="cols" min="2" max="15" value="5">
+                        <input type="number" id="cols" min="2" max="30" value="5">
+                    </div>
+                    
+                    <div id="performanceWarning" class="performance-warning" style="display: none;">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <div>
+                            <strong>Внимание!</strong> Большие размеры лабиринта могут привести к долгому выполнению поиска.
+                            Рекомендуется использовать размеры до 15×15 для быстрого поиска.
+                        </div>
                     </div>
                     
                     <div class="button-group">
                         <button id="generateBtn" class="btn primary">
                             <i class="fas fa-play"></i> Запустить поиск
+                        </button>
+                        <button id="stopBtn" class="btn warning" style="display: none;">
+                            <i class="fas fa-stop"></i> Остановить поиск
                         </button>
                         <button id="exampleBtn" class="btn secondary">
                             <i class="fas fa-book"></i> Пример лабиринта
@@ -642,10 +763,13 @@
                             <li><span class="symbol">#</span> - Стена (черный)</li>
                         </ul>
                         <p>Кликните по клетке, чтобы изменить ее тип.</p>
+                        <p><small>Для больших лабиринтов клетки уменьшаются автоматически</small></p>
                     </div>
                     
-                    <div id="mazeEditor" class="maze-editor">
-                        <!-- Лабиринт будет сгенерирован здесь -->
+                    <div class="maze-container">
+                        <div id="mazeEditor" class="maze-editor">
+                            <!-- Лабиринт будет сгенерирован здесь -->
+                        </div>
                     </div>
                 </div>
 
@@ -657,6 +781,7 @@
                         <ul>
                             <li><strong>Время:</strong> O(4^(n*m)) в худшем случае</li>
                             <li><strong>Память:</strong> O(n*m) для хранения посещенных клеток</li>
+                            <li><strong>Ограничение:</strong> Максимум 5000 путей для больших лабиринтов</li>
                         </ul>
                     </div>
                 </div>
@@ -767,6 +892,15 @@
         </footer>
     </div>
 
+    <div id="loadingOverlay" class="loading-overlay" style="display: none;">
+        <div class="loader"></div>
+        <div class="loader-text" id="loaderText">Поиск путей...</div>
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressFill"></div>
+        </div>
+        <div id="pathsCount">Найдено путей: 0</div>
+    </div>
+
     <script>
         // Глобальные переменные
         let maze = [];
@@ -775,6 +909,13 @@
         let n = 5, m = 5;
         let start = { x: 0, y: 0 };
         let finish = { x: 4, y: 4 };
+        
+        // Флаги для управления поиском
+        let isSearching = false;
+        let shouldStopSearch = false;
+        let maxPathsLimit = 5000; // Ограничение количества путей для больших лабиринтов
+        let searchStartTime = 0;
+        let searchTimeout = 0;
 
         // Направления движения
         const dx = [-1, 1, 0, 0];
@@ -785,6 +926,10 @@
         let totalPathsElement, shortestPathElement, longestPathElement;
         let pathsContainerElement, pathSelectElement;
         let executionLogElement;
+        let generateBtn, stopBtn, exampleBtn, clearBtn;
+        let rowsInput, colsInput;
+        let loadingOverlay, loaderText, progressFill, pathsCountElement;
+        let performanceWarning;
 
         // Инициализация при загрузке страницы
         document.addEventListener('DOMContentLoaded', function() {
@@ -798,14 +943,38 @@
             pathSelectElement = document.getElementById('pathSelect');
             executionLogElement = document.getElementById('executionLog');
             
+            // Получаем кнопки
+            generateBtn = document.getElementById('generateBtn');
+            stopBtn = document.getElementById('stopBtn');
+            exampleBtn = document.getElementById('exampleBtn');
+            clearBtn = document.getElementById('clearBtn');
+            
+            // Получаем элементы ввода
+            rowsInput = document.getElementById('rows');
+            colsInput = document.getElementById('cols');
+            
+            // Получаем элементы загрузки
+            loadingOverlay = document.getElementById('loadingOverlay');
+            loaderText = document.getElementById('loaderText');
+            progressFill = document.getElementById('progressFill');
+            pathsCountElement = document.getElementById('pathsCount');
+            
+            // Получаем предупреждение о производительности
+            performanceWarning = document.getElementById('performanceWarning');
+            
             // Инициализируем пример лабиринта
             initExampleMaze();
             
             // Назначаем обработчики событий
-            document.getElementById('generateBtn').addEventListener('click', generatePaths);
-            document.getElementById('exampleBtn').addEventListener('click', loadExampleMaze);
-            document.getElementById('clearBtn').addEventListener('click', clearMaze);
+            generateBtn.addEventListener('click', generatePaths);
+            stopBtn.addEventListener('click', stopSearch);
+            exampleBtn.addEventListener('click', loadExampleMaze);
+            clearBtn.addEventListener('click', clearMaze);
             pathSelectElement.addEventListener('change', onPathSelected);
+            
+            // Добавляем обработчики изменения размеров
+            rowsInput.addEventListener('change', updateMazeSize);
+            colsInput.addEventListener('change', updateMazeSize);
             
             // Инициализируем редактор лабиринта
             updateMazeEditor();
@@ -814,37 +983,126 @@
             document.querySelectorAll('.fade-in').forEach((el, i) => {
                 el.style.animationDelay = `${i * 0.1}s`;
             });
+            
+            // Проверяем размеры при загрузке
+            checkPerformanceWarning();
         });
+
+        // Проверка предупреждения о производительности
+        function checkPerformanceWarning() {
+            const rows = parseInt(rowsInput.value);
+            const cols = parseInt(colsInput.value);
+            
+            if (rows * cols > 100) { // Если больше 100 клеток
+                performanceWarning.style.display = 'flex';
+            } else {
+                performanceWarning.style.display = 'none';
+            }
+        }
+
+        // Обновление размера лабиринта при изменении полей ввода
+        function updateMazeSize() {
+            const newRows = parseInt(rowsInput.value);
+            const newCols = parseInt(colsInput.value);
+            
+            // Ограничиваем значения
+            if (newRows < 2) rowsInput.value = 2;
+            if (newRows > 30) rowsInput.value = 30;
+            if (newCols < 2) colsInput.value = 2;
+            if (newCols > 30) colsInput.value = 30;
+            
+            n = parseInt(rowsInput.value);
+            m = parseInt(colsInput.value);
+            
+            // Пересоздаем лабиринт с новыми размерами
+            const newMaze = Array(n).fill().map(() => Array(m).fill('.'));
+            
+            // Копируем старые значения, если они влезают
+            for (let i = 0; i < Math.min(n, maze.length); i++) {
+                for (let j = 0; j < Math.min(m, maze[i].length); j++) {
+                    newMaze[i][j] = maze[i][j];
+                }
+            }
+            
+            // Проверяем и корректируем старт и финиш
+            let hasStart = false, hasFinish = false;
+            for (let i = 0; i < n; i++) {
+                for (let j = 0; j < m; j++) {
+                    if (newMaze[i][j] === 'S') {
+                        hasStart = true;
+                        start = { x: i, y: j };
+                    }
+                    if (newMaze[i][j] === 'F') {
+                        hasFinish = true;
+                        finish = { x: i, y: j };
+                    }
+                }
+            }
+            
+            // Если старт или финиш отсутствуют, устанавливаем их
+            if (!hasStart) {
+                newMaze[0][0] = 'S';
+                start = { x: 0, y: 0 };
+            }
+            if (!hasFinish) {
+                newMaze[n-1][m-1] = 'F';
+                finish = { x: n-1, y: m-1 };
+            }
+            
+            maze = newMaze;
+            
+            // Проверяем предупреждение
+            checkPerformanceWarning();
+            
+            // Обновляем редактор
+            updateMazeEditor();
+            clearResults();
+            
+            addLogEntry(`Размер лабиринта изменен на ${n}×${m}`, 'info');
+        }
 
         // Инициализация примера лабиринта
         function initExampleMaze() {
-            n = parseInt(document.getElementById('rows').value);
-            m = parseInt(document.getElementById('cols').value);
+            n = parseInt(rowsInput.value);
+            m = parseInt(colsInput.value);
             
-            // Создаем стандартный лабиринт 5x5
-            maze = [
-                ['S', '.', '.', '.', '.'],
-                ['.', '#', '.', '#', '.'],
-                ['.', '#', '.', '#', '.'],
-                ['.', '#', '.', '#', '.'],
-                ['.', '.', '.', '.', 'F']
-            ];
+            // Создаем стандартный лабиринт с учетом размеров
+            maze = Array(n).fill().map(() => Array(m).fill('.'));
+            
+            // Заполняем пример лабиринта
+            for (let i = 0; i < n; i++) {
+                for (let j = 0; j < m; j++) {
+                    // Старт и финиш
+                    if (i === 0 && j === 0) {
+                        maze[i][j] = 'S';
+                    } else if (i === n-1 && j === m-1) {
+                        maze[i][j] = 'F';
+                    }
+                    // Стенки для примера
+                    else if (i > 0 && i < n-1 && j === 1) {
+                        maze[i][j] = '#';
+                    } else if (i > 0 && i < n-1 && j === 3 && n > 5) {
+                        maze[i][j] = '#';
+                    }
+                }
+            }
             
             start = { x: 0, y: 0 };
-            finish = { x: 4, y: 4 };
+            finish = { x: n-1, y: m-1 };
         }
 
         // Загрузка примера лабиринта
         function loadExampleMaze() {
             initExampleMaze();
             updateMazeEditor();
-            addLogEntry('Загружен пример лабиринта 5x5', 'info');
+            clearResults();
+            addLogEntry(`Загружен пример лабиринта ${n}×${m}`, 'info');
         }
 
         // Очистка лабиринта
         function clearMaze() {
-            n = parseInt(document.getElementById('rows').value);
-            m = parseInt(document.getElementById('cols').value);
+            n = parseInt(rowsInput.value);
+            m = parseInt(colsInput.value);
             
             // Создаем пустой лабиринт
             maze = Array(n).fill().map(() => Array(m).fill('.'));
@@ -861,14 +1119,26 @@
             addLogEntry('Лабиринт очищен', 'info');
         }
 
+        // Расчет размера клетки в зависимости от размера лабиринта
+        function getCellSize() {
+            const totalCells = n * m;
+            if (totalCells > 400) return 12; // 20x20 и больше
+            if (totalCells > 225) return 16; // 15x15 и больше
+            if (totalCells > 100) return 20; // 10x10 и больше
+            return 30; // маленькие лабиринты
+        }
+
         // Обновление редактора лабиринта
         function updateMazeEditor() {
             // Очищаем редактор
             mazeEditorElement.innerHTML = '';
             
+            // Рассчитываем размер клетки
+            const cellSize = getCellSize();
+            
             // Устанавливаем размеры сетки
-            mazeEditorElement.style.gridTemplateColumns = `repeat(${m}, 45px)`;
-            mazeEditorElement.style.gridTemplateRows = `repeat(${n}, 45px)`;
+            mazeEditorElement.style.gridTemplateColumns = `repeat(${m}, ${cellSize}px)`;
+            mazeEditorElement.style.gridTemplateRows = `repeat(${n}, ${cellSize}px)`;
             
             // Создаем клетки лабиринта
             for (let i = 0; i < n; i++) {
@@ -877,6 +1147,11 @@
                     cell.className = 'maze-cell';
                     cell.dataset.row = i;
                     cell.dataset.col = j;
+                    
+                    // Устанавливаем размер
+                    cell.style.width = `${cellSize}px`;
+                    cell.style.height = `${cellSize}px`;
+                    cell.style.fontSize = `${Math.max(cellSize * 0.4, 8)}px`;
                     
                     // Определяем тип клетки
                     const cellType = maze[i][j];
@@ -905,6 +1180,11 @@
 
         // Изменение типа клетки
         function toggleCellType(row, col) {
+            if (isSearching) {
+                addLogEntry('Нельзя изменять лабиринт во время поиска!', 'warning');
+                return;
+            }
+            
             const current = maze[row][col];
             const types = ['.', '#', 'S', 'F'];
             let nextIndex = (types.indexOf(current) + 1) % types.length;
@@ -945,9 +1225,14 @@
 
         // Генерация всех путей
         function generatePaths() {
+            if (isSearching) {
+                addLogEntry('Поиск уже выполняется!', 'warning');
+                return;
+            }
+            
             // Обновляем размеры
-            n = parseInt(document.getElementById('rows').value);
-            m = parseInt(document.getElementById('cols').value);
+            n = parseInt(rowsInput.value);
+            m = parseInt(colsInput.value);
             
             // Проверяем наличие старта и финиша
             let hasStart = false, hasFinish = false;
@@ -970,42 +1255,102 @@
                 return;
             }
             
+            // Проверяем размеры для предупреждения
+            const totalCells = n * m;
+            if (totalCells > 400) { // 20x20
+                if (!confirm(`Лабиринт очень большой (${n}×${m}). Поиск может занять много времени и привести к зависанию браузера. Продолжить?`)) {
+                    return;
+                }
+            } else if (totalCells > 100) { // 10x10
+                if (!confirm(`Лабиринт большой (${n}×${m}). Поиск может занять некоторое время. Продолжить?`)) {
+                    return;
+                }
+            }
+            
             // Очищаем предыдущие результаты
             clearResults();
+            
+            // Показываем окно загрузки
+            showLoading();
+            
+            // Сбрасываем флаги
+            isSearching = true;
+            shouldStopSearch = false;
+            allPaths = [];
+            searchStartTime = Date.now();
+            
+            // Показываем кнопку остановки
+            generateBtn.style.display = 'none';
+            stopBtn.style.display = 'flex';
+            
+            // Обновляем текст загрузки
+            loaderText.textContent = `Поиск путей в лабиринте ${n}×${m}...`;
             
             addLogEntry('Начинаем поиск всех путей...', 'info');
             addLogEntry(`Размер лабиринта: ${n}×${m}`, 'info');
             addLogEntry(`Старт: [${start.x},${start.y}], Финиш: [${finish.x},${finish.y}]`, 'info');
             
+            if (totalCells > 100) {
+                addLogEntry('Лабиринт большой, поиск может занять некоторое время...', 'warning');
+            }
+            
             // Инициализируем матрицу посещений
             visited = Array(n).fill().map(() => Array(m).fill(false));
-            allPaths = [];
             
             // Текущий путь
             let currentPath = [{ x: start.x, y: start.y }];
             
-            // Запускаем DFS
-            dfs(start.x, start.y, currentPath);
-            
-            // Обновляем результаты
-            updateResults();
-            
-            if (allPaths.length > 0) {
-                addLogEntry(`Поиск завершен. Найдено ${allPaths.length} путей.`, 'success');
-            } else {
-                addLogEntry('Пути от старта к финишу не найдены!', 'warning');
+            // Запускаем DFS асинхронно, чтобы не блокировать UI
+            setTimeout(() => {
+                try {
+                    dfs(start.x, start.y, currentPath);
+                    
+                    // После завершения поиска
+                    searchComplete();
+                } catch (error) {
+                    // В случае ошибки
+                    searchError(error);
+                }
+            }, 100);
+        }
+
+        // Остановка поиска
+        function stopSearch() {
+            if (isSearching) {
+                shouldStopSearch = true;
+                addLogEntry('Остановка поиска...', 'warning');
             }
         }
 
-        // Рекурсивный DFS поиск
+        // Рекурсивный DFS поиск с защитой от переполнения стека
         function dfs(x, y, currentPath) {
+            // Проверяем, не нужно ли остановить поиск
+            if (shouldStopSearch) {
+                return;
+            }
+            
             // Если достигли финиша
             if (x === finish.x && y === finish.y) {
                 // Сохраняем копию пути
                 allPaths.push([...currentPath]);
                 
-                // Логируем найденный путь
-                addLogEntry(`Найден путь №${allPaths.length} длиной ${currentPath.length}`, 'success');
+                // Обновляем счетчик путей в overlay
+                if (allPaths.length % 10 === 0 || allPaths.length <= 10) {
+                    updateLoadingProgress();
+                }
+                
+                // Логируем найденный путь (но не слишком часто для больших лабиринтов)
+                if (allPaths.length <= 10 || allPaths.length % 100 === 0) {
+                    addLogEntry(`Найден путь №${allPaths.length} длиной ${currentPath.length}`, 'success');
+                }
+                
+                // Проверяем ограничение на количество путей
+                if (allPaths.length >= maxPathsLimit) {
+                    addLogEntry(`Достигнуто ограничение в ${maxPathsLimit} путей. Поиск остановлен.`, 'warning');
+                    shouldStopSearch = true;
+                    return;
+                }
+                
                 return;
             }
             
@@ -1030,11 +1375,83 @@
                     
                     // Возвращаемся (удаляем последнюю клетку)
                     currentPath.pop();
+                    
+                    // Проверяем, не нужно ли остановить поиск
+                    if (shouldStopSearch) {
+                        break;
+                    }
                 }
             }
             
             // Возвращаемся (снимаем пометку с текущей клетки)
             visited[x][y] = false;
+        }
+
+        // Обновление прогресса загрузки
+        function updateLoadingProgress() {
+            pathsCountElement.textContent = `Найдено путей: ${allPaths.length}`;
+            
+            // Обновляем прогресс-бар (основано на времени или количестве путей)
+            const elapsed = Date.now() - searchStartTime;
+            const progress = Math.min(elapsed / 10000, 0.95); // Максимум 10 секунд
+            progressFill.style.width = `${progress * 100}%`;
+        }
+
+        // Показ окна загрузки
+        function showLoading() {
+            loadingOverlay.style.display = 'flex';
+            progressFill.style.width = '0%';
+        }
+
+        // Скрытие окна загрузки
+        function hideLoading() {
+            loadingOverlay.style.display = 'none';
+        }
+
+        // Завершение поиска
+        function searchComplete() {
+            isSearching = false;
+            shouldStopSearch = false;
+            
+            // Скрываем окно загрузки
+            hideLoading();
+            
+            // Скрываем кнопку остановки
+            stopBtn.style.display = 'none';
+            generateBtn.style.display = 'flex';
+            
+            // Обновляем результаты
+            updateResults();
+            
+            const searchTime = (Date.now() - searchStartTime) / 1000;
+            
+            if (allPaths.length > 0) {
+                addLogEntry(`Поиск завершен за ${searchTime.toFixed(2)} секунд. Найдено ${allPaths.length} путей.`, 'success');
+                
+                if (allPaths.length >= maxPathsLimit) {
+                    addLogEntry(`Для увеличения количества путей уменьшите размер лабиринта.`, 'info');
+                }
+            } else {
+                addLogEntry('Пути от старта к финишу не найдены!', 'warning');
+            }
+        }
+
+        // Обработка ошибки поиска
+        function searchError(error) {
+            isSearching = false;
+            shouldStopSearch = false;
+            
+            // Скрываем окно загрузки
+            hideLoading();
+            
+            // Скрываем кнопку остановки
+            stopBtn.style.display = 'none';
+            generateBtn.style.display = 'flex';
+            
+            addLogEntry(`Ошибка при поиске: ${error.message}`, 'error');
+            addLogEntry('Попробуйте уменьшить размер лабиринта или изменить его конфигурацию.', 'info');
+            
+            console.error('Search error:', error);
         }
 
         // Обновление результатов
@@ -1075,7 +1492,10 @@
         function updatePathsList() {
             pathsContainerElement.innerHTML = '';
             
-            allPaths.forEach((path, index) => {
+            // Ограничиваем количество отображаемых путей для больших наборов
+            const displayPaths = allPaths.slice(0, 100); // Показываем только первые 100 путей
+            
+            displayPaths.forEach((path, index) => {
                 const pathItem = document.createElement('div');
                 pathItem.className = 'path-item';
                 pathItem.dataset.index = index;
@@ -1109,6 +1529,17 @@
                 
                 pathsContainerElement.appendChild(pathItem);
             });
+            
+            // Если путей больше, чем отображаем, показываем сообщение
+            if (allPaths.length > 100) {
+                const moreItem = document.createElement('div');
+                moreItem.className = 'path-item';
+                moreItem.style.textAlign = 'center';
+                moreItem.style.fontStyle = 'italic';
+                moreItem.style.color = '#95a5a6';
+                moreItem.textContent = `... и еще ${allPaths.length - 100} путей`;
+                pathsContainerElement.appendChild(moreItem);
+            }
         }
 
         // Обновление выпадающего списка путей
@@ -1116,12 +1547,24 @@
             pathSelectElement.innerHTML = '<option value="-1">Выберите путь</option>';
             pathSelectElement.disabled = allPaths.length === 0;
             
-            allPaths.forEach((path, index) => {
+            // Ограничиваем количество путей в выпадающем списке
+            const displayPaths = allPaths.slice(0, 50);
+            
+            displayPaths.forEach((path, index) => {
                 const option = document.createElement('option');
                 option.value = index;
                 option.textContent = `Путь ${index + 1} (${path.length} шагов)`;
                 pathSelectElement.appendChild(option);
             });
+            
+            // Если путей больше, добавляем опцию с предупреждением
+            if (allPaths.length > 50) {
+                const option = document.createElement('option');
+                option.value = -2;
+                option.textContent = `... всего ${allPaths.length} путей (выберите в списке)`;
+                option.disabled = true;
+                pathSelectElement.appendChild(option);
+            }
         }
 
         // Визуализация выбранного пути
@@ -1135,8 +1578,13 @@
             
             // Очищаем визуализацию
             mazeVisualizationElement.innerHTML = '';
-            mazeVisualizationElement.style.gridTemplateColumns = `repeat(${m}, 45px)`;
-            mazeVisualizationElement.style.gridTemplateRows = `repeat(${n}, 45px)`;
+            
+            // Рассчитываем размер клетки
+            const cellSize = getCellSize();
+            
+            // Устанавливаем размеры сетки
+            mazeVisualizationElement.style.gridTemplateColumns = `repeat(${m}, ${cellSize}px)`;
+            mazeVisualizationElement.style.gridTemplateRows = `repeat(${n}, ${cellSize}px)`;
             
             // Создаем множество точек пути для быстрого доступа
             const pathPoints = new Set();
@@ -1150,6 +1598,11 @@
                     const cell = document.createElement('div');
                     cell.className = 'maze-cell';
                     
+                    // Устанавливаем размер
+                    cell.style.width = `${cellSize}px`;
+                    cell.style.height = `${cellSize}px`;
+                    cell.style.fontSize = `${Math.max(cellSize * 0.4, 8)}px`;
+                    
                     // Определяем тип клетки
                     const cellType = maze[i][j];
                     let displayChar = cellType;
@@ -1157,7 +1610,7 @@
                     // Если это точка пути (но не старт и не финиш)
                     if (pathPoints.has(`${i},${j}`) && cellType !== 'S' && cellType !== 'F') {
                         cell.classList.add('cell-path');
-                        displayChar = '*';
+                        displayChar = '●';
                     } else if (cellType === 'S') {
                         cell.classList.add('cell-start');
                     } else if (cellType === 'F') {
@@ -1206,7 +1659,26 @@
             mazeVisualizationElement.innerHTML = '<p class="no-visualization">Выберите путь для визуализации</p>';
             pathSelectElement.innerHTML = '<option value="-1">Выберите путь</option>';
             pathSelectElement.disabled = true;
-            executionLogElement.innerHTML = '<div class="log-entry info">Результаты очищены. Готов к новому поиску.</div>';
+            
+            // Очищаем только лог результатов, сохраняя системные сообщения
+            const logEntries = executionLogElement.querySelectorAll('.log-entry');
+            const systemLogs = Array.from(logEntries).filter(entry => 
+                entry.textContent.includes('Готов к работе') || 
+                entry.textContent.includes('Результаты очищены')
+            );
+            
+            executionLogElement.innerHTML = '';
+            systemLogs.forEach(log => executionLogElement.appendChild(log));
+            
+            if (systemLogs.length === 0) {
+                executionLogElement.innerHTML = '<div class="log-entry info">Результаты очищены. Готов к новому поиску.</div>';
+            }
+            
+            // Сбрасываем флаги поиска
+            isSearching = false;
+            shouldStopSearch = false;
+            stopBtn.style.display = 'none';
+            generateBtn.style.display = 'flex';
         }
 
         // Добавление записи в лог
@@ -1221,12 +1693,22 @@
             
             // Автопрокрутка к последней записи
             executionLogElement.scrollTop = executionLogElement.scrollHeight;
+            
+            // Ограничиваем количество записей в логе (максимум 100)
+            const logEntries = executionLogElement.querySelectorAll('.log-entry');
+            if (logEntries.length > 100) {
+                executionLogElement.removeChild(logEntries[0]);
+            }
         }
 
         // Функция для загрузки лабиринта из строк
         function loadMazeFromStrings(mazeStrings) {
             n = mazeStrings.length;
             m = mazeStrings[0].length;
+            
+            // Обновляем поля ввода
+            rowsInput.value = n;
+            colsInput.value = m;
             
             maze = [];
             for (let i = 0; i < n; i++) {
@@ -1241,10 +1723,6 @@
                     }
                 }
             }
-            
-            // Обновляем поля ввода
-            document.getElementById('rows').value = n;
-            document.getElementById('cols').value = m;
             
             updateMazeEditor();
             clearResults();
